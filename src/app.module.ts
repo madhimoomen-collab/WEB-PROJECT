@@ -1,0 +1,40 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { DoctorsModule } from './modules/doctors/doctors.module.js';
+import { UsersModule } from './modules/users/users.module.js';
+import { PatientsModule } from './modules/patients/patients.module.js';
+import { AppointmentsModule } from './modules/appointments/appointments.module.js';
+import { ConversationsModule } from './modules/conversations/conversations.module.js';
+import { MedicalFilesModule } from './modules/medical-files/medical-files.module.js';
+import { MedicalHistoryModule } from './modules/medical-history/medical-history.module.js';
+import { PrescriptionsModule } from './modules/prescriptions/prescriptions.module.js';
+import { CertificatesModule } from './modules/certificates/certificates.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        uri: config.get<string>('MONGO_URI'),
+      }),
+    }),
+    DoctorsModule,
+    UsersModule,
+    PatientsModule,
+    AppointmentsModule,
+    ConversationsModule,
+    MedicalFilesModule,
+    MedicalHistoryModule,
+    PrescriptionsModule,
+    CertificatesModule,
+    AdminModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
