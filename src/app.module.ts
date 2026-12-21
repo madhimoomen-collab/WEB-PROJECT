@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { DoctorsModule } from './modules/doctors/doctors.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { PatientsModule } from './modules/patients/patients.module.js';
@@ -13,8 +11,13 @@ import { MedicalHistoryModule } from './modules/medical-history/medical-history.
 import { PrescriptionsModule } from './modules/prescriptions/prescriptions.module.js';
 import { CertificatesModule } from './modules/certificates/certificates.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+
 
 @Module({
+  controllers: [AppController],
+  providers: [AppService],
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     MongooseModule.forRootAsync({
@@ -34,7 +37,5 @@ import { AdminModule } from './modules/admin/admin.module.js';
     CertificatesModule,
     AdminModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

@@ -1,3 +1,9 @@
+import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
