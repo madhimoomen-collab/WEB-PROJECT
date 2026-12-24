@@ -4,13 +4,50 @@ import { Model, isValidObjectId } from 'mongoose';
 import { DoctorProfile, DoctorProfileDocument } from './schemas/doctor-profile.schema.js';
 import { UpdateDoctorProfileDto } from './dto/update-doctor-profile.dto.js';
 import { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
+import { User, UserDocument } from '../users/schemas/user.schema.js';
+import { Role } from '../../common/enums/role.enum.js';
+import { SearchDoctorsDto } from './dto/search-doctors.dto.js';
 
 @Injectable()
 export class DoctorsService {
-  constructor(
+    constructor(
     @InjectModel(DoctorProfile.name)
     private readonly profileModel: Model<DoctorProfileDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
   ) {}
+
+    async search({ specialty, city, q, sort = '-createdAt', page = 1, limit = 10 }: SearchDoctorsDto) {
+    // Escape special characters so user input is treated as plain text
+    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const filter: Record<string, unknown> = {};
+
+    if (specialty) filter.specialty = new RegExp(`^${escape(specialty)}$`, 'i');
+    if (city) filter.city = new RegExp(`^${escape(city)}$`, 'i');
+
+    if (q) {
+      const text = new RegExp(escape(q), 'i');
+      // Names are in the users collection, so find matching doctors there first
+      const userIds = await this.userModel
+        .find({ role: Role.DOCTOR, $or: [{ firstName: text }, { lastName: text }] })
+        .distinct('_id');
+      filter.$or = [{ specialty: text }, { user: { $in: userIds } }];
+    }
+
+    const [data, total] = await Promise.all([
+      this.profileModel
+        .find(filter)
+        .sort(`${sort} _id`) // _id keeps the order stable between pages
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate('user', 'firstName lastName')
+        .exec(),
+      this.profileModel.countDocuments(filter).exec(),
+    ]);
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
     // Replaces the whole weekly availability
   async setAvailability(userId: string, dto: UpdateAvailabilityDto) {
     const blocks = [...dto.availability].sort(
