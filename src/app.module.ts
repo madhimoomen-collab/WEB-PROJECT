@@ -15,7 +15,6 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 
-
 @Module({
   controllers: [AppController],
   providers: [AppService],
@@ -37,6 +36,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
     PrescriptionsModule,
     CertificatesModule,
     AdminModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

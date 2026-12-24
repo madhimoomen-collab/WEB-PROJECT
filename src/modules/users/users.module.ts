@@ -8,6 +8,6 @@ import { User, UserSchema } from './schemas/user.schema.js';
   imports: [MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])],
   controllers: [UsersController],
   providers: [UsersService],
-  exports: [UsersService], // so AuthModule can use it
+  exports: [UsersService],
 })
 export class UsersModule {}
