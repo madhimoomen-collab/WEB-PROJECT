@@ -1,16 +1,24 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { DoctorsService } from './doctors.service.js';
 import { UpdateDoctorProfileDto } from './dto/update-doctor-profile.dto.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { Role } from '../../common/enums/role.enum.js';
+import { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
 
 @ApiTags('doctors')
 @ApiBearerAuth()
 @Controller('doctors')
 export class DoctorsController {
   constructor(private readonly doctorsService: DoctorsService) {}
+
+  @Put('me/availability')
+  @Roles(Role.DOCTOR)
+  @ApiOperation({ summary: 'Replace my weekly availability' })
+  setAvailability(@CurrentUser() user: { userId: string }, @Body() dto: UpdateAvailabilityDto) {
+    return this.doctorsService.setAvailability(user.userId, dto);
+  }
 
   @Patch('me')
   @Roles(Role.DOCTOR)
