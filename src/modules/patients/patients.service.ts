@@ -1,26 +1,28 @@
 import { Injectable } from '@nestjs/common';
-import { CreatePatientDto } from './dto/create-patient.dto.js';
-import { UpdatePatientDto } from './dto/update-patient.dto.js';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { PatientProfile, PatientProfileDocument } from './schemas/patient-profile.schema.js';
+import { UpdatePatientProfileDto } from './dto/update-patient-profile.dto.js';
 
 @Injectable()
 export class PatientsService {
-  create(createPatientDto: CreatePatientDto) {
-    return 'This action adds a new patient';
+  constructor(
+    @InjectModel(PatientProfile.name) private profileModel: Model<PatientProfileDocument>,
+  ) {}
+
+  getOrCreate(userId: string) {
+    return this.profileModel.findOneAndUpdate(
+      { user: userId },
+      { $setOnInsert: { user: userId } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    );
   }
 
-  findAll() {
-    return `This action returns all patients`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} patient`;
-  }
-
-  update(id: number, updatePatientDto: UpdatePatientDto) {
-    return `This action updates a #${id} patient`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} patient`;
+  update(userId: string, dto: UpdatePatientProfileDto) {
+    return this.profileModel.findOneAndUpdate(
+      { user: userId },
+      { $set: { ...dto } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+    );
   }
 }
