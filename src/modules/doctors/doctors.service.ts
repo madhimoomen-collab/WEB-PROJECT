@@ -64,4 +64,26 @@ export class DoctorsService {
     if (!profile) throw new NotFoundException('Doctor not found');
     return profile;
   }
+
+    async getSlots(id: string, date: string) {
+    const doctor = await this.findOne(id);
+    const dayOfWeek = new Date(date).getUTCDay(); // 0 = Sunday
+
+    const toMinutes = (time: string) => {
+      const [hours, minutes] = time.split(':').map(Number);
+      return hours * 60 + minutes;
+    };
+    const toTime = (total: number) =>
+      `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+
+    const slots: { startTime: string; endTime: string }[] = [];
+    for (const block of doctor.availability.filter((b) => b.dayOfWeek === dayOfWeek)) {
+      const end = toMinutes(block.endTime);
+      for (let start = toMinutes(block.startTime); start + doctor.slotDuration <= end; start += doctor.slotDuration) {
+        slots.push({ startTime: toTime(start), endTime: toTime(start + doctor.slotDuration) });
+      }
+    }
+    return { date, slots };
+  }
+
 }
