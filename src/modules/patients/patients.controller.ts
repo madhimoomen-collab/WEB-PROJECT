@@ -1,34 +1,28 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PatientsService } from './patients.service.js';
-import { CreatePatientDto } from './dto/create-patient.dto.js';
-import { UpdatePatientDto } from './dto/update-patient.dto.js';
+import { UpdatePatientProfileDto } from './dto/update-patient-profile.dto.js';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { Role } from '../../common/enums/role.enum.js';
 
+@ApiTags('patients')
+@ApiBearerAuth()
+@Roles(Role.PATIENT)
 @Controller('patients')
 export class PatientsController {
   constructor(private readonly patientsService: PatientsService) {}
 
-  @Post()
-  create(@Body() createPatientDto: CreatePatientDto) {
-    return this.patientsService.create(createPatientDto);
+  @Get('me/profile')
+  getMyProfile(@CurrentUser() user: { userId: string }) {
+    return this.patientsService.getOrCreate(user.userId);
   }
 
-  @Get()
-  findAll() {
-    return this.patientsService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.patientsService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePatientDto: UpdatePatientDto) {
-    return this.patientsService.update(+id, updatePatientDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.patientsService.remove(+id);
+  @Patch('me/profile')
+  updateMyProfile(
+    @CurrentUser() user: { userId: string },
+    @Body() dto: UpdatePatientProfileDto,
+  ) {
+    return this.patientsService.update(user.userId, dto);
   }
 }
