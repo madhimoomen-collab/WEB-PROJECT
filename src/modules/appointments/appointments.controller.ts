@@ -7,7 +7,7 @@ import { UpdateStatusDto } from './dto/update-status.dto.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe.js';
-import { Role } from '../users/schemas/user.schema.js';
+import { Role } from '../../common/enums/role.enum.js';
 
 type AuthUser = { userId: string; role: Role };
 

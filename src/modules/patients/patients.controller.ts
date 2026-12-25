@@ -4,7 +4,7 @@ import { PatientsService } from './patients.service.js';
 import { UpdatePatientProfileDto } from './dto/update-patient-profile.dto.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { Role } from '../users/schemas/user.schema.js';
+import { Role } from '../../common/enums/role.enum.js';
 
 @ApiTags('patients')
 @ApiBearerAuth()

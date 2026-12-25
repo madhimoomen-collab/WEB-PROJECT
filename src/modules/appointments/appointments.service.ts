@@ -5,8 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model } from 'mongoose';
-import {
+import { Model } from 'mongoose';import {
   ACTIVE_STATUSES,
   Appointment,
   AppointmentDocument,
@@ -16,7 +15,7 @@ import { CreateAppointmentDto } from './dto/create-appointment.dto.js';
 import { ListAppointmentsDto } from './dto/list-appointments.dto.js';
 import { UpdateStatusDto } from './dto/update-status.dto.js';
 import { DoctorProfile, DoctorProfileDocument } from '../doctors/schemas/doctor-profile.schema.js';
-import { Role } from '../users/schemas/user.schema.js';
+import { Role } from '../../common/enums/role.enum.js';
 import { generateSlots } from '../../common/utils/slots.util.js';
 
 @Injectable()
@@ -60,7 +59,7 @@ export class AppointmentsService {
 
   async findMine(userId: string, role: Role, query: ListAppointmentsDto) {
     const { status, page, limit } = query;
-    const filter: FilterQuery<AppointmentDocument> = {};
+    const filter: Record<string, unknown> = {};
 
     if (role === Role.PATIENT) filter.patient = userId;
     if (role === Role.DOCTOR) filter.doctor = userId;
@@ -139,7 +138,7 @@ export class AppointmentsService {
 
   private async transition(
     id: string,
-    owner: FilterQuery<AppointmentDocument>,
+    owner: Record<string, unknown>,
     allowedFrom: AppointmentStatus[],
     to: AppointmentStatus,
     doctorNote?: string,
