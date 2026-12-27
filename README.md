@@ -1,132 +1,129 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# MediLink API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend that connects patients with doctors. School project for the NestJS course (SESAME).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+Available now:
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Registration, login and refresh tokens (JWT), passwords hashed with bcrypt
+- Roles (`PATIENT`, `DOCTOR`, `ADMIN`) and routes protected by default
+- Doctor profile, weekly availability, slots per day
+- Doctor search with filters, sorting and pagination
+- Patient medical profile
+- Appointments: request, confirm, reject, cancel, complete, no double booking
+- Admin: list users, verify doctors
 
-## Project setup
+Planned: conversations, messages, medical files, medical history, prescriptions, certificates.
 
-```bash
-$ npm install
+## Tech stack
+
+NestJS, TypeScript (ESM), MongoDB with Mongoose, Passport JWT, class-validator, Swagger, Helmet, Vitest.
+
+## Requirements
+
+- Node.js 24 LTS
+- MongoDB Community running locally
+- Git
+
+## Installation
+
+```powershell
+git clone https://github.com/madhimoomen-collab/WEB-PROJECT.git
+cd WEB-PROJECT
+git checkout develop
+npm install
+Copy-Item .env.example .env
 ```
 
-## Compile and run the project
+Then replace the two JWT secrets in `.env` with long random values. To generate one:
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Run tests
+| Variable | Meaning |
+|---|---|
+| `PORT` | HTTP port |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_ACCESS_SECRET` | Signs access tokens |
+| `JWT_REFRESH_SECRET` | Signs refresh tokens |
+| `JWT_ACCESS_EXPIRES` | Access token lifetime |
+| `JWT_REFRESH_EXPIRES` | Refresh token lifetime |
 
-```bash
-# unit tests
-$ npm run test
+## Run
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```powershell
+Start-Service MongoDB   # needs PowerShell as administrator
+npm run start:dev
 ```
 
-## Deployment
+## API documentation
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Swagger UI: http://localhost:3000/api
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+1. Register with `POST /auth/register` or log in with `POST /auth/login`.
+2. Copy the `accessToken`.
+3. Click **Authorize** and paste it.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+## Endpoints
+
+| Method | Route | Access |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login`, `/auth/refresh` | Public |
+| GET, PATCH | `/users/me` | Logged in |
+| GET | `/doctors`, `/doctors/:id`, `/doctors/:id/slots?date=` | Logged in |
+| PATCH | `/doctors/me` | Doctor |
+| PUT | `/doctors/me/availability` | Doctor |
+| GET, PATCH | `/patients/me/profile` | Patient |
+| POST | `/appointments` | Patient |
+| GET | `/appointments`, `/appointments/:id` | Logged in |
+| PATCH | `/appointments/:id/confirm`, `/reject`, `/complete` | Doctor |
+| PATCH | `/appointments/:id/cancel` | Patient or doctor |
+| GET | `/admin/users` | Admin |
+| PATCH | `/admin/doctors/:id/verify` | Admin |
+
+`:id` is the doctor **profile** id on `/doctors` and `/admin/doctors`. When booking, `doctorId` is the doctor **user** id.
+
+## Creating the first admin
+
+Nobody can register as admin. Register a normal account, then run in `mongosh`:
+
+```js
+use medilink
+db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "ADMIN" } })
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Log in again to get a token with the new role.
 
-## Observability
+## Demo scenario
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+1. Register a doctor, a patient and an admin.
+2. Doctor: `PATCH /doctors/me`, then `PUT /doctors/me/availability`.
+3. Admin: `PATCH /admin/doctors/:id/verify`. A doctor cannot be booked before this.
+4. Patient: `GET /doctors`, `GET /doctors/:id/slots`, then `POST /appointments`.
+5. Doctor: `PATCH /appointments/:id/confirm`.
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+## Tests
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
+```powershell
+npm test
+npm run test:cov
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+## Project structure
 
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
+```
+src/
+  common/    decorators, guards, pipes, shared DTOs, utilities
+  modules/   one folder per feature (controller, service, DTOs, schemas)
+  app.module.ts
+  main.ts
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+## Team and Git workflow
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+- Farouk ([@faroukbenslimen](https://github.com/faroukbenslimen))
+- Moomen ([@madhimoomen-collab](https://github.com/madhimoomen-collab))
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Branches: `feature/<module>-<name>` from `develop`, merged with a pull request.
