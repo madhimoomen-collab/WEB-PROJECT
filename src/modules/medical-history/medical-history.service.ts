@@ -9,10 +9,7 @@ import { PaginationDto } from '../../common/dto/pagination.dto.js';
 import { AppointmentsService } from '../appointments/appointments.service.js';
 import { CreateMedicalHistoryDto } from './dto/create-medical-history.dto.js';
 import { UpdateMedicalHistoryDto } from './dto/update-medical-history.dto.js';
-import {
-  MedicalHistoryEntry,
-  MedicalHistoryEntryDocument,
-} from './schemas/medical-history.schema.js';
+import { MedicalHistoryEntry, MedicalHistoryEntryDocument } from './schemas/medical-history.schema.js';
 
 @Injectable()
 export class MedicalHistoryService {
